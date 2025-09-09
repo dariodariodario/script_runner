@@ -1,0 +1,29 @@
+{{ define "content" }}
+<table>
+  <thead>
+    <tr><th>When</th><th>Script</th><th>Status</th><th>Stdout</th><th>Stderr</th><th>Error</th></tr>
+  </thead>
+  <tbody>
+  {{ range .Runs }}
+    <tr>
+      <td>{{ .Started.Format "2006-01-02 15:04:05" }}</td>
+      <td><code>{{ .Script }}</code></td>
+      <td>{{ if eq .Status "running" }}<span class="pulse" title="running"></span>{{ end }}{{ .Status }}{{ if .Duration }} ({{ .Duration }}){{ end }}</td>
+      <td><a href="/output/{{ .Stdout }}">stdout</a> <span class="muted">({{ .StdoutSize }})</span></td>
+      <td><a href="/output/{{ .Stderr }}">stderr</a> <span class="muted">({{ .StderrSize }})</span></td>
+      <td class="muted">{{ .ErrText }}</td>
+    </tr>
+  {{ else }}
+    <tr><td colspan="6">No runs yet.</td></tr>
+  {{ end }}
+  </tbody>
+  </table>
+<script>
+  (function(){
+    var running = {{ index .Counts "run" }};
+    if (running > 0) {
+      setTimeout(function(){ location.reload(); }, 2000);
+    }
+  })();
+</script>
+{{ end }}

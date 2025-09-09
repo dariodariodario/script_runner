@@ -1,0 +1,8 @@
+.git
+bin
+outputs
+**/*_test.go
+**/*.md
+scripts
+!scripts/example
+

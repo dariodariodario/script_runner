@@ -1,0 +1,12 @@
+{{ define "content" }}
+<ul>
+  {{ range .Dirs }}
+    <li>
+      <a href="/dir/{{ . }}"><strong>{{ . }}</strong></a>
+      <span class="muted">— scripts in this folder</span>
+    </li>
+  {{ else }}
+    <li>No directories found in configured git_root.</li>
+  {{ end }}
+</ul>
+{{ end }}

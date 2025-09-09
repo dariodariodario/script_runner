@@ -1,0 +1,7 @@
+{{ define "content" }}
+<h2>Output: {{ .Name }}</h2>
+<div class="muted">From: outputs/{{ .Name }}</div>
+<p><a href="/outputs/{{ .Name }}">Download raw file</a></p>
+<pre>{{ .Body }}</pre>
+{{ end }}
+

@@ -1,0 +1,25 @@
+{{ define "content" }}
+<div class="muted">Directory: {{ .Rel }}</div>
+<ul>
+  {{ range .Scripts }}
+    <li>
+      <form method="post" action="/run" style="display:inline;">
+        <input type="hidden" name="dir" value="{{ $.Rel }}">
+        <input type="hidden" name="script" value="{{ . }}">
+        {{ if index $.Running . }}<span class="pulse" title="running"></span>{{ end }}<code>{{ . }}</code>
+        {{ if $.NeedsPassword }}
+          <input type="password" name="password" placeholder="password" size="10">
+        {{ end }}
+        <button type="submit">Run</button>
+      </form>
+    </li>
+  {{ else }}
+    <li>No .sh scripts found.</li>
+  {{ end }}
+</ul>
+
+{{ if .Readme }}
+<h3>README</h3>
+<pre>{{ .Readme }}</pre>
+{{ end }}
+{{ end }}

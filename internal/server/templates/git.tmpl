@@ -1,0 +1,22 @@
+{{ define "content" }}
+<p class="muted">Root: {{ .GitRoot }}</p>
+
+<form method="post" action="/git">
+  {{ if .NeedsPassword }}
+    <input type="password" name="password" placeholder="password" size="12" />
+  {{ end }}
+  <button type="submit">Fetch latest</button>
+  <span class="muted">(fetch + fast-forward)</span>
+  <p class="muted">This runs: <code>git fetch --all --tags --prune</code> and attempts a fast-forward to upstream.</p>
+</form>
+
+{{ if .Err }}
+<p style="color:#c00">Error: {{ .Err }}</p>
+{{ end }}
+
+{{ if .Result }}
+<h3>Result</h3>
+<pre>{{ .Result }}</pre>
+{{ end }}
+{{ end }}
+
