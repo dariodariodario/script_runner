@@ -38,19 +38,15 @@
   <div class="topbar">
     <a href="/">Script Runner</a>
     <span class="status"> | <a href="/status">running {{ index .Counts "run" }}, success {{ index .Counts "suc" }}, failed {{ index .Counts "fail" }}</a></span>
-    <span class="status"> | </span>
-    <form method="post" action="/git" style="display:inline">
-      {{ if .NeedsPassword }}<input type="password" name="password" placeholder="password" size="10" />{{ end }}
-      <button type="submit">Refresh</button>
-    </form>
-    {{ if .NavDirs }}
-      <span class="status"> | Folders:
-        {{ range .NavDirs }}<a href="/dir/{{ . }}">{{ . }}</a> · {{ end }}
-      </span>
-    {{ end }}
   </div>
   <div class="container">
     <h1>{{ .Title }}</h1>
+    {{ if .NavDirs }}
+      <div class="status" style="margin-bottom:8px;">
+        <strong>Folders:</strong>
+        {{ range $i, $d := .NavDirs }}<a href="/dir/{{ $d }}">{{ $d }}</a>{{ if lt (add $i 1) (len $.NavDirs) }} · {{ end }}{{ end }}
+      </div>
+    {{ end }}
     {{ template "content" . }}
   </div>
 </body>

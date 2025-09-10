@@ -1,4 +1,13 @@
 {{ define "content" }}
+<div class="toolbar" style="margin-bottom:10px; padding:6px; border:1px solid #eee; background:#fafafa;">
+  <form method="post" action="/git" style="display:inline">
+    {{ if .NeedsPassword }}<input type="password" name="password" placeholder="password" size="12" />{{ end }}
+    <button type="submit">gift refresh</button>
+    <span class="muted">fetch latest + fast-forward</span>
+  </form>
+  <span class="muted" style="margin-left:8px;">Repo: configured git_root</span>
+  <a class="muted" href="/git" style="margin-left:8px;">details</a>
+  </div>
 <ul>
   {{ range .Dirs }}
     <li>

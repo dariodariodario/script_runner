@@ -5,6 +5,7 @@ import (
     "embed"
     "fmt"
     "html/template"
+    "strconv"
     "io"
     "net/http"
     "os"
@@ -77,7 +78,13 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func (s *Server) parse(name string) *template.Template {
-    t := template.Must(template.ParseFS(tplFS, "templates/base.tmpl", name))
+    base, err := tplFS.ReadFile("templates/base.tmpl")
+    if err != nil { panic(err) }
+    page, err := tplFS.ReadFile(name)
+    if err != nil { panic(err) }
+    t := template.New("base").Funcs(tplFuncs())
+    template.Must(t.Parse(string(base)))
+    template.Must(t.Parse(string(page)))
     return t
 }
 
@@ -259,13 +266,30 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
         v.Duration = prettyDuration(d)
     }
     sort.Slice(list, func(i, j int) bool { return list[i].Started.After(list[j].Started) })
+    // Pagination
+    page := 1
+    per := 20
+    if v := r.URL.Query().Get("page"); v != "" { if n, err := strconv.Atoi(v); err == nil && n > 0 { page = n } }
+    if v := r.URL.Query().Get("per"); v != "" { if n, err := strconv.Atoi(v); err == nil && n > 0 && n <= 200 { per = n } }
+    total := len(list)
+    start := (page-1)*per
+    if start > total { start = total }
+    end := start + per
+    if end > total { end = total }
+    pageItems := list[start:end]
+
     run, suc, fail := s.headerCounts()
     data := map[string]any{
         "Title": "Status",
-        "Runs": list,
+        "Runs": pageItems,
         "Counts": map[string]int{"run": run, "suc": suc, "fail": fail},
         "NeedsPassword": s.cfg.PasswordHash != "",
         "NavDirs": s.navDirs(),
+        "Page": page,
+        "Per": per,
+        "Total": total,
+        "HasPrev": page > 1,
+        "HasNext": end < total,
     }
     t := s.parse("templates/status.tmpl")
     t.ExecuteTemplate(w, "base", data)
@@ -402,6 +426,15 @@ func prettyDuration(d time.Duration) string {
         return fmt.Sprintf("%dh %dm %.2f sec", hours, mins, secs)
     default:
         return fmt.Sprintf("%dm %.2f sec", mins, secs)
+    }
+}
+
+func tplFuncs() template.FuncMap {
+    return template.FuncMap{
+        "add": func(a, b int) int { return a + b },
+        "mul": func(a, b int) int { return a * b },
+        "min": func(a, b int) int { if a < b { return a }; return b },
+        "divCeil": func(a, b int) int { if b <= 0 { return 0 }; return (a + b - 1) / b },
     }
 }
 

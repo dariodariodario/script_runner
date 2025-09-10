@@ -1,4 +1,14 @@
 {{ define "content" }}
+<div class="status" style="margin-bottom:8px;">
+  Showing {{ add .Page 0 }} / {{ printf "%d" (divCeil .Total .Per) }} · Items {{ add (mul (add .Page -1) .Per) 1 }}–{{ min (mul .Page .Per) .Total }} of {{ .Total }}
+  {{ if .HasPrev }}
+    <a href="/status?page={{ add .Page -1 }}&per={{ .Per }}">Prev</a>
+  {{ end }}
+  {{ if .HasNext }}
+    <a href="/status?page={{ add .Page 1 }}&per={{ .Per }}" style="margin-left:6px;">Next</a>
+  {{ end }}
+</div>
+
 <table>
   <thead>
     <tr><th>When</th><th>Script</th><th>Status</th><th>Stdout</th><th>Stderr</th><th>Error</th></tr>

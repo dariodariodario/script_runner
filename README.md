@@ -2,6 +2,8 @@
 
 Minimal web UI to browse directories of shell scripts and run them with optional password protection. Logs for each run are stored under `outputs/`.
 
+![screenshot](doc/screenshot.png)
+
 Quick start:
 
 1. Edit `config.conf` (set `git_root`, `output_dir`).
